@@ -1,0 +1,113 @@
+diff --git a/DboServer/Server/GameServer/ClientSession.h b/DboServer/Server/GameServer/ClientSession.h
+--- a/DboServer/Server/GameServer/ClientSession.h
++++ b/DboServer/Server/GameServer/ClientSession.h
+@@ -507,6 +507,7 @@
+ 
+ private:
+ 
++    std::atomic<ULONGLONG> m_nextPositionSnapshot{0};
+     std::atomic<WORD> m_roWireVersion{0};
+     DWORD m_roCapabilities=0,m_roCatalogVersion=0;
+ 	bool						m_bSendLogMasterServer;
+diff --git a/DboServer/Server/GameServer/ClientSession.cpp b/DboServer/Server/GameServer/ClientSession.cpp
+--- a/DboServer/Server/GameServer/ClientSession.cpp
++++ b/DboServer/Server/GameServer/ClientSession.cpp
+@@ -23,10 +23,43 @@
+ #include "RoModule/RoEmoteServer.h"
+ #include "RoModule/AppearanceRo.h"
+ 
++namespace
++{
++    constexpr WORD UG_POSITION_SNAPSHOT = 61240;
++    constexpr WORD GU_POSITION_SNAPSHOT = 61241;
++    constexpr ULONGLONG POSITION_SNAPSHOT_INTERVAL_MS = 225;
++
++#pragma pack(push, 1)
++    struct PositionSnapshotRequest
++    {
++        WORD opcode;
++        DWORD nonce;
++    };
++
++    struct PositionSnapshotResponse
++    {
++        WORD opcode;
++        DWORD nonce;
++        HOBJECT handle;
++        DWORD worldId;
++        TBLIDX worldTable;
++        BYTE state;
++        BYTE collision;
++        BYTE movementComplete;
++        float x, y, z;
++        float dx, dy, dz;
++    };
++#pragma pack(pop)
++
++    static_assert(sizeof(PositionSnapshotRequest) == 6, "Position request wire size");
++    static_assert(sizeof(PositionSnapshotResponse) == 45, "Position response wire size");
++}
++
+ 
+ int CClientSession::OnAccept()
+ {
+ 	cPlayer = NULL;
++    m_nextPositionSnapshot = 0;
+     m_roWireVersion=0;m_roCapabilities=0;m_roCatalogVersion=0;
+ 	CGameServer * app = (CGameServer*) NtlSfxGetApp();
+ 	//NTL_PRINT(PRINT_APP, "CClientSession::OnAccept() \n");
+@@ -78,6 +111,19 @@
+ {
+     if(!pPacket || pPacket->GetPacketDataSize()<sizeof(sNTLPACKETHEADER))return NTL_FAIL;
+ 	sNTLPACKETHEADER * pHeader = (sNTLPACKETHEADER *)pPacket->GetPacketData();
++    if (pHeader->wOpCode == UG_POSITION_SNAPSHOT)
++    {
++        if (pPacket->GetPacketDataSize() != sizeof(PositionSnapshotRequest) ||
++            (ntohl(GetRemoteAddr().GetAddr()) >> 24) != 127)
++            return NTL_SUCCESS;
++        const ULONGLONG now = GetTickCount64();
++        ULONGLONG next = m_nextPositionSnapshot.load();
++        if (now < next || !m_nextPositionSnapshot.compare_exchange_strong(next, now + POSITION_SNAPSHOT_INTERVAL_MS))
++            return NTL_SUCCESS;
++        g_pGameProcessor->PostClientPacketEvent(new TPacketEventObj<CClientSession>(this,
++            &CClientSession::RecvSerializedPacket, GetHandle(), pPacket, GetUniqueHandle()));
++        return NTL_SUCCESS;
++    }
+     if(pHeader->wOpCode==ro::vehicle::UG_USE || pHeader->wOpCode==ro::independent::commerce::UG_PET_ITEM || pHeader->wOpCode==ro::independent::commerce::UG_WORLD_BOOK || pHeader->wOpCode==ro::independent::commerce::UG_MERCHANT_ITEM || pHeader->wOpCode==ro::independent::commerce::UG_DISCARD_BAG_ITEM || pHeader->wOpCode==ro::independent::commerce::UG_SORT_CAPSULES || pHeader->wOpCode==ro::bank::UG_TRANSFER || pHeader->wOpCode==ro::independent::commerce::UG_ATTACHMENT){
+         g_pGameProcessor->PostClientPacketEvent(new TPacketEventObj<CClientSession>(this,
+             &CClientSession::RecvSerializedPacket,GetHandle(),pPacket,GetUniqueHandle()));return NTL_SUCCESS;
+@@ -132,6 +178,33 @@
+     if (!packet || packet->GetPacketDataSize() < sizeof(sNTLPACKETHEADER)) return;
+-    if (cPlayer && cPlayer->GetClientSessionID() != GetHandle()) return;
+     const WORD opcode = reinterpret_cast<sNTLPACKETHEADER*>(packet->GetPacketData())->wOpCode;
++    if (opcode == UG_POSITION_SNAPSHOT)
++    {
++        CPlayer* player = cPlayer;
++        if (packet->GetPacketDataSize() != sizeof(PositionSnapshotRequest) ||
++            (ntohl(GetRemoteAddr().GetAddr()) >> 24) != 127 ||
++            GetUserState() != NTL_USER_STATE_IN_GAME ||
++            !player || player->GetClientSession() != this ||
++            !player->IsInitialized() || player->IsLoggedOut() ||
++            player->IsLeaving() || !player->GetCurWorld())
++            return;
++        const auto* request = reinterpret_cast<const PositionSnapshotRequest*>(packet->GetPacketData());
++        const auto& position = player->GetCurLoc();
++        const auto& direction = player->GetCurDir();
++        const BYTE state = player->GetCharStateID();
++        PositionSnapshotResponse snapshot = {
++            GU_POSITION_SNAPSHOT, request->nonce, player->GetID(),
++            player->GetWorldID(), player->GetWorldTblidx(), state,
++            static_cast<BYTE>(player->GetCollision()),
++            static_cast<BYTE>(state == CHARSTATE_DESTMOVE && player->IsMoveComplete()),
++            position.x, position.y, position.z, direction.x, direction.y, direction.z
++        };
++        CNtlPacket reply(sizeof(snapshot));
++        memcpy(reply.GetPacketData(), &snapshot, sizeof(snapshot));
++        reply.SetPacketLen(sizeof(snapshot));
++        g_pApp->SendTo(this, &reply);
++        return;
++    }
++    if (cPlayer && cPlayer->GetClientSessionID() != GetHandle()) return;
+     if(cPlayer&&rogame::HandleIndependentBus(*this,cPlayer,*packet))return;
+     if(cPlayer&&rogame::HandleBankWalletPacket(*cPlayer,*packet))return;
+     if(cPlayer&&rogame::HandleNativeCommerce(*this,cPlayer,*packet))return;

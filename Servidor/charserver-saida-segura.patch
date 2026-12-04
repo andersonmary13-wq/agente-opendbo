@@ -1,0 +1,130 @@
+--- a/DboServer/Server/CharServer/ClientSession.h
++++ b/DboServer/Server/CharServer/ClientSession.h
+@@ -4,6 +4,7 @@
+ #include "NtlSharedType.h"
+ #include "NtlCharacter.h"
+ #include "RoModule/RoIndependentDeletionProtocol.h"
++#include <atomic>
+ #include <map>
+ 
+ 
+@@ -70,8 +71,8 @@
+ 
+ public:
+ 
+-	void						SetPlayer(CPlayer* pPlayer) { m_pPlayer = pPlayer; }
+-	CPlayer*					GetPlayer() { return m_pPlayer; }
++	void						SetPlayer(CPlayer* pPlayer) { m_pPlayer.store(pPlayer); }
++	CPlayer*					GetPlayer() { return m_pPlayer.load(); }
+ 
+ private:
+ 
+@@ -79,7 +80,7 @@
+     std::map<UINT64,PendingDeletion> m_roDeletionPending;
+ 	WORD m_roVersion;
+ 	DWORD m_roCapabilities;
+-	CPlayer*					m_pPlayer;
++	std::atomic<CPlayer*> m_pPlayer{nullptr};
+ 
+ 	eNTL_USER_CONNECTION_STATE	eUserState;
+ };
+--- a/DboServer/Server/CharServer/ClientSession.cpp
++++ b/DboServer/Server/CharServer/ClientSession.cpp
+@@ -17,10 +17,9 @@
+ 
+ int CClientSession::OnAccept()
+ {
+-	m_pPlayer = NULL;
++	SetPlayer(nullptr);
+ 	eUserState = NTL_USER_STATE_NONE;
+ 	m_roVersion=0;m_roCapabilities=0;m_roDeletionPending.clear();
+-	m_pPlayer = NULL;
+ 
+ 	//start handshake (with client)
+ 	//unsigned char buf[] = { 0x03, 0x00, 0xac, 0x86, 0xf5, 0x74 };
+@@ -35,30 +34,29 @@
+ {
+ 	CCharServer* app = (CCharServer*)g_pApp;
+ 
+-	//send to master server remove player from char list
+-	if(m_pPlayer)
++	// Detach before notifying other services. The game thread owns destruction.
++	CPlayer* const player = m_pPlayer.exchange(nullptr);
++	if (player)
+ 	{
+ 		//check if in login queue
+ #ifdef USE_LOGIN_QUEUE_SYSTEM
+-		if (m_pPlayer->CheckQueue())
++		if (player->CheckQueue())
+ 		{
+-			g_pQueueManager->RemoveFromQueue(m_pPlayer->GetAccountID());
+-			m_pPlayer->SetQueue(false);
++			g_pQueueManager->RemoveFromQueue(player->GetAccountID());
++			player->SetQueue(false);
+ 		}
+ #endif
+ 
+ 		CNtlPacket packet(sizeof(sCM_LOGOUT_REQ));
+ 		sCM_LOGOUT_REQ * res = (sCM_LOGOUT_REQ *)packet.GetPacketData();
+ 		res->wOpCode = CM_LOGOUT_REQ;
+-		res->accountId = m_pPlayer->GetAccountID();
++		res->accountId = player->GetAccountID();
+ 		app->SendTo(app->m_pMasterServerSession, &packet);
+ 
+-		m_pPlayer->SetSession(NULL);
+-		m_pPlayer->SetSessionHandle(INVALID_HSESSION);
++		player->SetSession(NULL);
++		player->SetSessionHandle(INVALID_HSESSION);
+ 
+-		g_PlrMgr->RemovePlayer(m_pPlayer);
+-
+-		m_pPlayer = NULL;
++		g_PlrMgr->RemovePlayer(player);
+ 	}
+ }
+ 
+--- a/DboServer/Server/CharServer/PacketCharServer.cpp
++++ b/DboServer/Server/CharServer/PacketCharServer.cpp
+@@ -286,27 +286,26 @@
+ void CClientSession::SendCharExitReq(CNtlPacket * pPacket)
+ {
+ 	CCharServer* app = (CCharServer*)g_pApp;
+-	sUC_CHARACTER_EXIT_REQ * req = (sUC_CHARACTER_EXIT_REQ*)pPacket->GetPacketData();
+-
+-	if (!GetPlayer() || !GetPlayer()->GetSession())
+-	{
+-		return;
+-	}
+-
+-	// req->byMoveType = 0 == MOVE TO AUTH SERVER
+-	// req->byMoveType = 2 == MOVE TO GAMESERVER
++	const auto* req = reinterpret_cast<const sUC_CHARACTER_EXIT_REQ*>(pPacket->GetPacketData());
++	CPlayer* const player = GetPlayer();
++	if (!player)
++		return;
++
++	// OnClose detaches the player on the network thread. Reclamation runs after
++	// packet dispatch on this thread, so copy the values before notifying Master.
++	const ACCOUNTID accountId = player->GetAccountID();
++	const SERVERFARMID farmId = req->byMoveType == 2 && player->IsServerChanged()
++		? player->GetServerFarmID() : INVALID_SERVERFARMID;
+ 
+ 	CNtlPacket packet(sizeof(sCM_CHARACTER_EXIT_REQ));
+-	sCM_CHARACTER_EXIT_REQ * res = (sCM_CHARACTER_EXIT_REQ *)packet.GetPacketData();
++	auto* res = reinterpret_cast<sCM_CHARACTER_EXIT_REQ*>(packet.GetPacketData());
+ 	res->wOpCode = CM_CHARACTER_EXIT_REQ;
+-	res->accountId = GetPlayer()->GetAccountID();
+-	packet.SetPacketLen( sizeof(sCM_CHARACTER_EXIT_REQ) );
++	res->accountId = accountId;
++	packet.SetPacketLen(sizeof(sCM_CHARACTER_EXIT_REQ));
+ 	app->SendTo(app->m_pMasterServerSession, &packet);
+ 
+-	if(req->byMoveType == 2 && GetPlayer()->IsServerChanged() && GetPlayer()->GetServerFarmID() != INVALID_SERVERFARMID) //if move type 2 (move to gameserver) and if serverid changed
+-	{
+-		GetAccDB.Execute("UPDATE accounts SET last_server_farm_id=%u WHERE id=%u LIMIT 1", GetPlayer()->GetServerFarmID(), GetPlayer()->GetAccountID());
+-	}
++	if (farmId != INVALID_SERVERFARMID)
++		GetAccDB.Execute("UPDATE accounts SET last_server_farm_id=%u WHERE id=%u LIMIT 1", farmId, accountId);
+ }
+ 
+ //--------------------------------------------------------------------------------------//
