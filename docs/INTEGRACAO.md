@@ -1,12 +1,12 @@
-# Integração e execução
+# Integration and setup
 
-## Dependências
+## Dependencies
 
-- Windows, Python 3.11+ e Tk para a interface. Para decodificar e exibir texturas locais, pode-se instalar Pillow no ambiente Python.
-- Uma instalação de teste autorizada do OpenDBO x64. O catálogo lê os recursos dessa instalação, como os roteiros de missões, o terreno e as tabelas de servidor. O código-fonte do empacotador do ambiente deve estar disponível para ler os índices locais.
-- Para navegação nativa, compile `Rotas/ConsultarPathEngine.cpp` para x64 com MSVC e o cabeçalho do SDK PathEngine da sua instalação. O auxiliar carrega a DLL em tempo de execução. Obtenha os dois artefatos PathEngine pelo seu ambiente licenciado. [OpenDBO-Core](https://github.com/OpenDBO/OpenDBO-Core) · [PathEngine](https://pathengine.com/pricing/)
+- Windows, Python 3.11 or later, and Tk for the interface. Install Pillow in your Python environment if you want to decode and display local textures.
+- An authorized OpenDBO x64 test installation. The catalog reads resources from this installation, including quest scripts, terrain data, and server tables. The source code for the installation’s packer is required to read the local indexes.
+- For native navigation, compile `Rotas/ConsultarPathEngine.cpp` for x64 with MSVC and the PathEngine SDK header from your installation. The helper loads the DLL at runtime. Use the header and DLL from your licensed installation. [OpenDBO-Core](https://github.com/OpenDBO/OpenDBO-Core) · [PathEngine](https://pathengine.com/pricing/)
 
-No Developer PowerShell do Visual Studio para x64, ajuste o caminho para o diretório que contém `i_pathengine.h` e compile o auxiliar.
+In Visual Studio Developer PowerShell configured for x64, set the path to the directory containing `i_pathengine.h` and compile the helper.
 
 ```powershell
 $pathEngineIncludes = 'C:\OpenDBO\PathEngine\include'
@@ -14,9 +14,9 @@ New-Item -ItemType Directory -Force .estado-local | Out-Null
 cl.exe /nologo /std:c++17 /EHsc /I $pathEngineIncludes Rotas\ConsultarPathEngine.cpp /Fo:.estado-local\ConsultarPathEngine.obj /Fe:.estado-local\ConsultarPathEngine.exe
 ```
 
-## Executor local
+## Local runner
 
-Use uma ficha descartável chamada AgenteTeste ou AgenteTeste2. Informe o ID confirmado na sua base de teste. O executor está vinculado a uma versão de protocolo e valida que os endereços de autenticação, seleção e jogo ficam em loopback IPv4. Ele lê a configuração de autenticação da pasta do cliente. A senha é solicitada durante a execução. Ajuste os caminhos, o ID da ficha e o ID da missão dos exemplos à sua instalação.
+Use a disposable character named `AgenteTeste` or `AgenteTeste2`. Look up the character ID in your test database. The runner targets a specific protocol version and requires the authentication, character selection, and game server addresses to use IPv4 loopback. It reads the authentication settings from the client directory and prompts for the password when it runs. Update the paths, character ID, and quest ID in the examples for your installation.
 
 ```powershell
 $cliente = 'C:\OpenDBO\Cliente'
@@ -33,15 +33,15 @@ py -3 -B rodar_missoes.py `
   --prova .estado-local/prova-01.jsonl --observacao .estado-local/estado-nativo.json `
   --missoes $idMissao
 
-py -3 -B painel.py --cliente $cliente --fonte $fonte
+py -3 -B painel.py --cliente $cliente --servidor $servidor --fonte $fonte
 ```
 
-Para usar a fila de um mapa, veja `--todas-do-mapa`, `--mapa`, `--permitir-viagem` e `--treinar-para-missoes` no comando de ajuda. Use um novo nome de arquivo em `--prova` a cada execução. `provar_tutorial.py --help` mostra o executor separado de demonstração do tutorial.
+To run the quest queue for a map, see `--todas-do-mapa`, `--mapa`, `--permitir-viagem`, and `--treinar-para-missoes` in the runner’s help. Set `--prova` to a new filename for each run. Use `provar_tutorial.py --help` to see the options for the separate tutorial demo runner.
 
-## Integrações C++
+## C++ integrations
 
-`Servidor/gameserver-posicao-propria.patch` é um candidato da árvore integrada x64. Ele expõe somente a posição da própria sessão em loopback. Quando o patch estiver aplicado, compilado e validado no GameServer compatível, acione essa leitura com `--movimento-observado`. O patch precisa ser portado para a revisão usada em cada ambiente. Sua aplicação direta no OpenDBO limpo foi reprovada no teste de contexto.
+`Servidor/gameserver-posicao-propria.patch` is an experimental patch from the integrated x64 source tree. Over loopback, it exposes only the position of the current session’s character. After applying the patch, building the compatible GameServer, and validating it, use `--movimento-observado` to enable position reads. Port the patch to the source revision used in each environment. The patch failed the context check on an unmodified OpenDBO checkout.
 
-`Servidor/charserver-saida-segura.patch` registra a correção defensiva de uma corrida no encerramento da sessão da árvore integrada. Os fragmentos em `Cliente/` são a ponte experimental para fontes de cliente compatíveis, incluindo os ganchos de mundo e interface. A compilação automatizada da ponte em um checkout público continua pendente.
+`Servidor/charserver-saida-segura.patch` addresses a race condition during session shutdown in the integrated source tree. The fragments in `Cliente/` provide an experimental bridge for compatible client source code, including hooks for the game world and UI. The automated bridge build from a public checkout is still pending.
 
-O painel lê o estado da ponte, a observação nativa ou uma API VIP compatível. Para ensaiar o adaptador VIP, use `painel.py --endpoint <URL-HTTPS>` e forneça `AGENTE_DBO_VIP_TOKEN` ao processo, mantendo o token fora do repositório. O serviço VIP do emulador precisa ser implementado separadamente.
+The dashboard can read state from the client bridge, native observations, or a compatible VIP API. To try the VIP adapter, use `painel.py --endpoint <URL-HTTPS>` with your actual HTTPS URL and supply `AGENTE_DBO_VIP_TOKEN` to the process. Keep the token outside the repository. The emulator’s VIP service requires a separate implementation.

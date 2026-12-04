@@ -1,14 +1,14 @@
-# Como contribuir
+# Contributing to OpenDBO Agent
 
-1. Faça um fork e trabalhe em uma branch.
-2. Abra uma issue ou descreva no pull request o mapa, a ação, a versão de referência e os passos para reproduzir.
-3. Execute `py -3 -B -m unittest discover -q` a partir da raiz e indique quais cenários também passaram no servidor de teste.
-4. Ao alterar protocolo, movimento ou inventário, inclua o caso de confirmação perdida, alvo ou instância diferente e resposta atrasada que for aplicável.
-5. Use contas e fichas descartáveis no seu próprio ambiente de teste. Nas evidências compartilhadas, indique o resultado e remova credenciais, identificadores de contas, capturas de pacotes, caminhos pessoais e dados do jogo.
+1. Fork the repository and work on a branch.
+2. Open an issue or describe the map, action, reference version, and steps to reproduce in your pull request.
+3. Run `py -3 -B -m unittest discover -q` from the repository root. List any scenarios you also verified on a test server.
+4. For changes to the protocol, movement, or inventory, cover applicable cases such as a lost acknowledgement, a different target or instance, and a late response.
+5. Use dedicated test accounts and disposable characters in your own test environment. When sharing evidence, include the result and remove credentials, account identifiers, packet captures, personal paths, and game data.
 
-## Frentes abertas
+## Open areas of work
 
-- Manter a exploração em uma área de caça estável e evitar a troca de setor sem evidência de que os arredores se esgotaram.
-- Ligar saque de Zeni e itens à sessão nativa e confirmar quando equipar uma melhoria compatível. Preservar a peça anterior e itens de missão.
-- Cobrir mais tipos de objetivo e validar o painel como controlador da sessão nativa.
-- Portar os módulos de integração para um checkout público fixado do OpenDBO e documentar o resultado do build.
+- Keep hunting within a stable area and switch sectors when nearby targets have been exhausted.
+- Connect Zeni and item collection to the native session. Confirm compatible equipment upgrades, return the previous item to the inventory, and preserve quest items.
+- Support more objective types and validate dashboard controls for the native session.
+- Port the integration modules to a pinned public OpenDBO revision and document the build results.

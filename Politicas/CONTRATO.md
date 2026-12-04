@@ -1,8 +1,8 @@
-# Regras de combate, saque e comércio
+# Combat, Loot, and Trading Rules
 
-A interface de decisão é `Politicas.politicas.decidir(observacao, configuracao)`. Cada chamada retorna `acao`, `motivo`, `argumentos` e `requer_confirmacao`. Os módulos estimam e classificam ações a partir das observações fornecidas. Movimento, leitura de tabelas em execução, comandos e confirmação ficam com o integrador.
+The decision interface is `Politicas.politicas.decidir(observacao, configuracao)`. Each call returns `acao`, `motivo`, `argumentos`, and `requer_confirmacao`. The modules estimate outcomes and classify actions from the observations supplied. The integration layer handles movement, runtime table reads, commands, and confirmation.
 
-## Configuração
+## Configuration
 
 ```python
 {
@@ -26,47 +26,53 @@ A interface de decisão é `Politicas.politicas.decidir(observacao, configuracao
 }
 ```
 
-`modo` aceita `missoes`, `farm_zeni` ou `farm_equipamentos`. Os filtros de equipamento são `todos`, `minha_classe`, `qualidades` e `minha_classe_mais_qualidades`. A última opção usa a união da compatibilidade de classe com as qualidades marcadas. A função `previa_filtro` descreve a regra. `classificar_saque` devolve uma classificação e seu motivo para cada item. No farm de Zeni, `vender_ids` serve de lista explícita para recolher itens destinados à venda. No modo de missões, `itens_missao` preserva os itens do objetivo atual.
+`modo` accepts `missoes`, `farm_zeni`, or `farm_equipamentos`. The equipment filters are `todos`, `minha_classe`, `qualidades`, and `minha_classe_mais_qualidades`. The last filter includes equipment compatible with the character's class and equipment of any selected quality. `previa_filtro` describes the selected rule. `classificar_saque` returns a classification and reason for each item. In Zeni farming, `vender_ids` explicitly lists the items to pick up for sale. In quest mode, `itens_missao` protects items needed for the current objective.
 
-## Observações
+## Observations
 
-| Campo | Dados |
-|---|---|
-| `em_foco`, `pausado`, `acao_pendente` | Valores booleanos confirmados pelo controle da sessão. |
-| `sessao`, `observacao_id` | Identidade da conexão e versão de leitura. A compra e a venda exigem ambos. |
-| `personagem` | `id`, `nivel`, `perfil` igual a `dbo` ou `ragnarok`, `classe_id`, `lp`, `lp_max`, `ep`, `ep_max` e `zeni`. Os recursos e o saldo se referem ao estado atual. |
-| `alvos` | `id`, `hostil`, `vivo`, `na_area`, `alcancavel`, `distancia` em unidades do jogo, `linha_livre` e `em_alcance_basico`. Para ranquear por saque, `chance_documentada` deve vir com `origem_chance="tabela_local"`. |
-| `combate` | `alvo_objetivo_id`, `alvo_atual_id`, `atacantes`, `em_acao`, `risco_alto`, `pocao_lp_permite_recuar`, `lp_perda_s`, `lp_natural_s`, `ep_perda_s`, `ep_natural_s`, `inimigos_proximos_confirmados` e `area_ataque_autorizada`. Taxas se baseiam nas observações do mesmo personagem e combate. |
-| `habilidades` | `id`, `papel` igual a `dano` ou `buff`, `habilitada`, `alvo`, `efeito_id`, `custo_ep`, `custo_lp`, `recarga_restante_ms`, `alcance`, `area`, `prioridade_observada`, `usar_sob_ataque` e `tentativas_esgotadas`. |
-| `efeitos` | Lista de efeitos com `id`, `ativo`, `restante_ms` e `infinito`. `[]` significa efeitos lidos e nenhum ativo. Campo ausente significa que a observação ainda falta. |
-| `consumiveis` | `id` de referência para a ação sobre a pilha, `recurso`, `efeito="imediato"`, `restaura`, `estoque`, `habilitado`, `ativacao_ms`, `recarga_restante_ms`, `recarga_base_ms` e `grupo_recarga` pela máscara local. |
-| `recargas_consumiveis` | Máscara de cada grupo como chave, tempo de recarga em ms como valor. Chave JSON em texto também funciona. Grupo 0 em um consumível indica ausência confirmada de grupo. |
-| `saque` | `id`, `id_item`, `tipo`, `qualidade`, `identificado`, `disponivel`, `na_area`, `alcancavel`, `distancia` e `comporta_empilhamento`. Compatibilidade usa `compativel_classe`, `universal_classe`, `classes_permitidas` ou, para itens DBO, `dominio="dbo"`, `mascara_classe_dbo` e `raca_especial`. `nivel_minimo` informa a progressão. |
-| `bolsa` | `completa`, `vagas`, `itens`. Cada pilha informa `id_pilha`, `id_item`, `quantidade`, as características de saque quando conhecidas, `protecoes_confirmadas`, `classificacao_confirmada`, `vendavel`, `preco_venda_unit` e as marcas `equipado`, `favorito`, `bloqueado`, `missao`, `selecionado` e `reservado`. |
-| `comercio` | `sincronizado`, `mercador`, `pendente`, `recibo`, `prazo_pendente_excedido`. O mercador confirmado informa `id`, `autorizado`, `na_area`, `aberto` e `ofertas` com `id_item`, `id_oferta`, `preco_unit`, `cabe_quantidade` e `disponivel`. |
+| Field | Data |
+| --- | --- |
+| `em_foco`, `pausado`, `acao_pendente` | Boolean values confirmed by the session controller. |
+| `sessao`, `observacao_id` | Connection identity and observation revision. Purchases and sales require both. |
+| `personagem` | `id`, `nivel`, `perfil` set to `dbo` or `ragnarok`, `classe_id`, `lp`, `lp_max`, `ep`, `ep_max`, and `zeni`. Resources and balance refer to the current state. |
+| `alvos` | `id`, `hostil`, `vivo`, `na_area`, `alcancavel`, `distancia` in game units, `linha_livre`, and `em_alcance_basico`. To rank targets by loot, `chance_documentada` must come with `origem_chance="tabela_local"`. |
+| `combate` | `alvo_objetivo_id`, `alvo_atual_id`, `atacantes`, `em_acao`, `risco_alto`, `pocao_lp_permite_recuar`, `lp_perda_s`, `lp_natural_s`, `ep_perda_s`, `ep_natural_s`, `inimigos_proximos_confirmados`, and `area_ataque_autorizada`. Rates come from observations of the same character in the same fight. |
+| `habilidades` | `id`, `papel` set to `dano` or `buff`, `habilitada`, `alvo`, `efeito_id`, `custo_ep`, `custo_lp`, `recarga_restante_ms`, `alcance`, `area`, `prioridade_observada`, `usar_sob_ataque`, and `tentativas_esgotadas`. |
+| `efeitos` | List of effects with `id`, `ativo`, `restante_ms`, and `infinito`. `[]` means effects were read and none are active. An absent field means the observation is still missing. |
+| `consumiveis` | `id` identifying the action on the stack, `recurso`, `efeito="imediato"`, `restaura`, `estoque`, `habilitado`, `ativacao_ms`, `recarga_restante_ms`, `recarga_base_ms`, and `grupo_recarga` using the local group mask. |
+| `recargas_consumiveis` | Each group's mask is the key, and its cooldown in milliseconds is the value. String keys in JSON are also accepted. A group of 0 explicitly indicates that a consumable has no cooldown group. |
+| `saque` | `id`, `id_item`, `tipo`, `qualidade`, `identificado`, `disponivel`, `na_area`, `alcancavel`, `distancia`, and `comporta_empilhamento`. Class compatibility uses `compativel_classe`, `universal_classe`, `classes_permitidas`, or, for DBO items, `dominio="dbo"`, `mascara_classe_dbo`, and `raca_especial`. `nivel_minimo` specifies the minimum level requirement. |
+| `bolsa` | `completa`, `vagas`, and `itens`. Each stack provides `id_pilha`, `id_item`, `quantidade`, known loot attributes, `protecoes_confirmadas`, `classificacao_confirmada`, `vendavel`, `preco_venda_unit`, and the flags `equipado`, `favorito`, `bloqueado`, `missao`, `selecionado`, and `reservado`. |
+| `comercio` | `sincronizado`, `mercador`, `pendente`, `recibo`, and `prazo_pendente_excedido`. A confirmed merchant provides `id`, `autorizado`, `na_area`, `aberto`, and `ofertas` with `id_item`, `id_oferta`, `preco_unit`, `cabe_quantidade`, and `disponivel`. |
 
-As ações retornadas são `aguardar_estado`, `aguardar`, `pausar`, `explorar`, `recuar`, `aproximar_alvo`, `atacar`, `usar_habilidade`, `usar_pocao`, `recolher`, `buscar_mercador`, `vender`, `comprar`, `aguardar_transacao` e `transacao_confirmada`. `decidir_combate`, `decidir_saque` e `decidir_comercio` podem ser chamados separadamente pela execução. Os classificadores retornam `None` quando não há ação aplicável. `observacoes_consumiveis` fornece a razão por LP e EP para exibir no painel e registrar.
+The returned actions are `aguardar_estado`, `aguardar`, `pausar`, `explorar`, `recuar`, `aproximar_alvo`, `atacar`, `usar_habilidade`, `usar_pocao`, `recolher`, `buscar_mercador`, `vender`, `comprar`, `aguardar_transacao`, and `transacao_confirmada`. The executor can call `decidir_combate`, `decidir_saque`, and `decidir_comercio` separately. The classifiers return `None` when no action applies. `observacoes_consumiveis` provides a separate reason for LP and EP decisions for the panel and logs.
 
-## Confirmação e economia
+## Confirmation and Economy
 
-1. Antes de comprar ou vender, o executor persiste `argumentos.transacao` com o identificador da ação. Confere o mesmo personagem, vendedor, pilha ou oferta, saldo, preço e espaços no instante da execução. Cada autorização vale uma operação.
-2. Nas chamadas seguintes, envia o registro persistido em `comercio.pendente`. Informa o recibo quando disponível, com `id` e `estado` igual a `sucesso`, `confirmada`, `falhou` ou `recusada`. Após a ação ou reconexão, `sincronizado` representa uma leitura confiável posterior, especialmente da bolsa e do saldo.
-3. O campo pendente permanece até a reconciliação. Saldo e total de itens esperados precisam bater. Uma divergência ou timeout pede pausa. Um recibo explícito de recusa também pede pausa e nova avaliação.
-4. `Politicas.economia.resumo_zeni` usa somente eventos confirmados com identidade única. A diferença entre o saldo observado e as entradas/saídas atribuídas aparece como variação sem classificação. Calcule o ganho por área usando o tempo ativo da mesma área.
+1. Before buying or selling, the executor persists `argumentos.transacao` with the action identifier. At execution time, it verifies the character, vendor, stack or offer, balance, price, and free inventory slots. Each authorization applies to one operation.
+2. On subsequent calls, the executor sends the persisted record in `comercio.pendente`. When a receipt becomes available, it provides `id` and `estado` set to `sucesso`, `confirmada`, `falhou`, or `recusada`. After the action or a reconnect, `sincronizado` indicates a reliable new observation, especially of inventory and balance.
+3. The pending record remains until reconciliation. The observed balance and item totals must match expectations. A discrepancy or timeout calls for a pause. An explicit rejection also calls for a pause and reassessment.
+4. `Politicas.economia.resumo_zeni` counts confirmed events with unique identifiers. The difference between the observed balance and attributed inflows and outflows is reported as an unclassified change. Use the active time spent in an area to calculate earnings for that area.
 
-## Fontes conferidas na versão local
+## Sources Verified in the Local Version
 
-- `DboShared/NtlShared2/NtlItem.h` enumera as qualidades de 1 a 5 como Normal, Superior, Excellent, Rare e Legendary. O valor 0 sinaliza ausência de qualidade. A versão conferida tem cinco qualidades.
-- `DboShared/NtlShared2/NtlItem.cpp`, função `Dbo_CheckClass`, inclui a máscara universal 127 e a classe base das evoluções. `DboShared/NtlShared2/RoModule/RoHumanEquipment.h` define a relação humano e raça para equipamento DBO em perfil Ragnarok. A confirmação nativa da compatibilidade prevalece onde estiver disponível. Nível, gênero e slot vêm do item e da ficha quando a ação exige equipar.
-- `DboClient/Lib/NtlSimulation/NtlSobWorldItemAttr.cpp` preenche tipo do drop, Zeni, identificação, item de tabela, qualidade, grau, atributo de batalha e opções com dados recebidos pelo cliente. `DboClient/Client/Gui/DropItemInfoGui.cpp` usa a flag de identificação ao montar o tooltip. A disponibilidade efetiva depende da fonte de leitura conectada ao painel.
-- `DboShared/NtlGameTable/UseItemTable.h` descreve efeitos, valores, duração e recarga. `DboServer/Server/GameServer/player_item.cpp` verifica a recarga pela máscara do grupo. `DboShared/NtlShared2/RoModule/RoRecoveryItems.h` fixa o contrato local de pílulas DBO aceitas pelo caminho Ragnarok. `catalogo_local.py` extrai 38 registros do cabeçalho conferido. Os itens 18011 e 18021 recuperam respectivamente 750 LP e 530 EP, ambos com 120.000 ms de recarga em grupos distintos.
-- `DboClient/Lib/NtlSimulation/NtlSobBuffAttr.h` e `DboShared/NtlGameTable/SkillTable.h` distinguem efeito e recarga. As decisões mantêm um efeito ativo mesmo quando a habilidade volta a ficar disponível.
-- `DboServer/Server/GameServer/ItemManager.cpp` junta os grupos de drop de mundo e monstro por nível, aplica as probabilidades das bolsas e depois gera qualidade e opções. `catalogo_local.extrair_rdf` leu 14.731 itens, 3.542 usos, 351 bolsas e 372 grupos do diretório RDF ativo. Os registros extraídos preservam a probabilidade-base de cada linha e os quatro hashes de origem. A chance efetiva por monstro ainda depende das regras selecionadas em execução, sorte, qualidade gerada e demais modificadores. A política já aceita a chance documentada quando a fonte tiver esses dados. Atributos lidos no drop e observações de sessão ficam distintos do catálogo.
+- `DboShared/NtlShared2/NtlItem.h` defines qualities 1 through 5 as Normal, Superior, Excellent, Rare, and Legendary. A value of 0 indicates no quality. The version examined has five qualities.
+- `Dbo_CheckClass` in `DboShared/NtlShared2/NtlItem.cpp` includes universal mask 127 and the base class of advancement classes. `DboShared/NtlShared2/RoModule/RoHumanEquipment.h` defines how the DBO human race restriction applies to Ragnarok profiles. Native compatibility confirmation takes precedence when available. Level, gender, and slot come from the item and the character record when the action involves equipping.
+- `DboClient/Lib/NtlSimulation/NtlSobWorldItemAttr.cpp` uses data received by the client to populate loot type, Zeni, identification status, item table ID, quality, grade, battle attribute, and options. `DboClient/Client/Gui/DropItemInfoGui.cpp` uses the identification flag to build the tooltip. The availability of these fields depends on the source connected to the panel.
+- `DboShared/NtlGameTable/UseItemTable.h` describes effects, amounts, durations, and cooldowns. `DboServer/Server/GameServer/player_item.cpp` checks cooldowns using the group mask. `DboShared/NtlShared2/RoModule/RoRecoveryItems.h` defines which DBO pills the local Ragnarok integration accepts. `catalogo_local.py` extracted 38 records from the verified header. Items 18011 and 18021 restore 750 LP and 530 EP, respectively. Both have 120,000 ms cooldowns in separate groups.
+- `DboClient/Lib/NtlSimulation/NtlSobBuffAttr.h` and `DboShared/NtlGameTable/SkillTable.h` distinguish effect duration from cooldown. The policy respects an active effect after the skill becomes available again.
+- `DboServer/Server/GameServer/ItemManager.cpp` combines world and monster loot groups by level, applies loot bag probabilities, and then rolls quality and options. `catalogo_local.extrair_rdf` read 14,731 items, 3,542 use entries, 351 bags, and 372 groups from the active RDF directory. The extracted records preserve each entry's base probability and the four source hashes. The effective chance for each monster depends on the runtime rules, luck, the rolled quality, and other modifiers. The policy accepts documented drop chances when the source provides them. Loot attributes observed before pickup and session observations are tracked separately from the catalog.
 
-### Macro histórico
+### Historical Macro
 
-No `It's DBOG (farmer).mac.bak` de SHA-256 `A7DCDD2C53516A35F87E8BE43353D8B01449A0BCF989C0FDEFBA0D5F1562CB08`, `walkw` (6770) mantém W por um intervalo e busca alvo durante o trecho. `fight` (1724) se baseia na presença do painel do alvo. `buff1` a `buff6` (2676 a 2511) repetem teclas e zeram um contador comum. `back_to_spot` (6141) usa coordenadas fixas e `stuckwalkback` (9680) reinicia contadores e repete coleta. O novo controlador pode aproveitar a ideia de continuar o movimento entre observações e a verificação de presença do alvo. Duração de efeitos, bolsa, coordenadas e confirmação de transações exigem observações adicionais.
+In `It's DBOG (farmer).mac.bak` with SHA-256 `A7DCDD2C53516A35F87E8BE43353D8B01449A0BCF989C0FDEFBA0D5F1562CB08`, `walkw` (6770) holds W for an interval and looks for targets along the way. `fight` (1724) checks whether the target panel is present. `buff1` through `buff6` (2676 to 2511) repeat keystrokes and reset a shared counter. `back_to_spot` (6141) uses fixed coordinates, and `stuckwalkback` (9680) resets counters and repeats pickup. The new controller can reuse the ideas of continuing to move between observations and checking whether a target is present. Effect duration, inventory, coordinates, and transaction confirmation require additional observations.
 
-### Testes
+### Tests
 
-Execute na pasta `agente-dbo` com `python -B -m unittest Politicas.test_politicas -v`. São cenários simulados sobre a interface pura. Os resultados em mapa, batalha, bandeja de saque e mercador dependem do adapter efetivamente instalado.
+Run the following command from the repository root.
+
+```sh
+python -B -m unittest Politicas.test_politicas -v
+```
+
+These tests simulate scenarios against the pure policy interface. Actual behavior on the map, in combat, in the loot tray, and at the merchant depends on the installed adapter.

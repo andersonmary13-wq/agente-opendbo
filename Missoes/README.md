@@ -1,36 +1,42 @@
-# Missões e tutorial do DBO
+# DBO Quests and Tutorial
 
-O catálogo cruza gatilhos do servidor, tabelas de NPCs, monstros, recompensas e mundos com os textos e campos de terreno do cliente instalado. Os SHA-256 ficam registrados em `catalogo.fontes` e `roteiro.fontes`. Os recursos locais usam inglês para os nomes de missões.
+The catalog combines server quest triggers and NPC, monster, reward, and world tables with text and terrain fields from the installed client. SHA-256 hashes are recorded in `catalogo.fontes` and `roteiro.fontes`. The local resources provide quest names in English.
 
-`listar_missoes` usa o diário observado para confirmar disponibilidade, progresso e conclusão. Um contador só é associado ao objetivo quando contêiner, ação e slot coincidem com o gatilho. `escolher_proxima` prioriza entregas e missões em andamento, depois estima dificuldade e usa distância para desempatar. A recompensa indicativa do catálogo vem da tabela base. O pagamento se confirma no cliente depois da entrega.
+`listar_missoes` uses the observed quest journal to confirm availability, progress, and completion. It associates a counter with an objective only when the container, action, and slot match the trigger. `escolher_proxima` prioritizes turn-ins and quests in progress, then estimates difficulty and breaks ties by distance. The catalog lists the base reward from the table. The client confirms the actual reward after turn-in.
 
-## Conferência nos arquivos do PC
+## Verified Against the PC Installation Files
 
-- Interpretados 2.886 gatilhos de missão com 187 áreas identificadas por posição de NPC. Outros 345 ficaram sem área inicial confirmada por NPC. Essas missões entram na lista de uma área quando o diário as mostra ativas ou foram selecionadas manualmente.
-- O tutorial DBO usa `script/tl.lua`, o TQS `00100.tqs` e os monstros de `Spawn_MOB_Dungeon_000.rdf`. Extraídos 174 grupos, 35 condições e os 16 gatilhos invocados pelo roteiro.
+- The catalog parsed 2,886 quest triggers and identified 187 areas from NPC positions. Another 345 quests had no starting area confirmed by an NPC. These quests appear in an area's list when the journal shows them as active or when they are selected manually.
+- The DBO tutorial uses `script/tl.lua`, the TQS file `00100.tqs`, and the monsters in `Spawn_MOB_Dungeon_000.rdf`. The extraction identified 174 groups, 35 conditions, and the 16 triggers invoked by the script.
 
-## Roteiro do personagem DBO humano
+## Walkthrough for Human DBO Characters
 
-| Grupo em Kame House | Entrada pelo controle do jogo | Confirmação necessária |
+| Kame House group | In-game input | Required confirmation |
 | --- | --- | --- |
-| 1 e 3 | Aguardar a cena inicial e o gatilho 11015. | Próximo grupo do roteiro. |
-| 45 e 48 | Arrastar a câmera e caminhar ao ponto `(-97, 50, -156)`. | Movimento da câmera e chegada processados pelo cliente. |
-| 60, 62, 67 e 75 | Abrir menu e habilidades. Registrar no primeiro atalho um ataque aprendido do kit e fechar habilidades. Martial Artist tem Double Strike 10311. Spiritualist tem Rapid Shot 110111 e Double Bleed 110011. | Janelas e atalho mudam, e o roteiro avança. |
-| 83, 85, 93, 95, 97 e 99 | Abrir menu, status e bolsa. Tirar e equipar o Scouter 60000000. Fechar status e bolsa. | O jogo aceita a troca de slot e as duas janelas fecham no grupo 99. |
-| 104, 105, 112, 114 e 117 | Aguardar a criação pelo evento 1100001. Selecionar e atacar normalmente o monstro 1411104 em `(-105.06, 49.36, -155.07)`. | O ataque normal confirma o grupo. Os gatilhos 11001 e 11002 transitam pelo jogo. |
-| 119, 121 e 124 | Usar o primeiro atalho de ataque no monstro 4911110 em `(-95.86, 48.94, -157.37)`. | A habilidade foi aplicada. Os gatilhos 11003 e 11004 transitam pelo jogo. |
-| 126, 129 e 153 | Derrotar o monstro 7211113 em `(-83.46, 47.40, -157.59)`, recolher o item visível e aguardar. | O servidor confirma a coleta e os gatilhos 11005 e 11006 avançam. |
-| 156, 163 e 171 | Falar com Great Sea Turtle 7611104 em `(-77.78, -138.33)`, Trunks 7511101 em `(-101.64, -143.82)` e Hope 2413107 em `(-111.25, -96.93)`. Avançar as falas e escolher uma opção válida de cada página. | Os diálogos 11007, 11009 e 11012 chegam ao fim. Entre eles, o jogo controla as cenas e transições. |
-| 173 | Aguardar a saída comandada pelo roteiro 11013. | Gatilho concluído, fim do tutorial e presença no mundo principal. |
+| 1 and 3 | Wait for the opening cutscene and trigger 11015. | The script advances to the next group. |
+| 45 and 48 | Drag the camera and walk to `(-97, 50, -156)`. | The client processes camera movement and arrival. |
+| 60, 62, 67, and 75 | Open the menu and the skills window. Assign a learned attack from the starting kit to the first hotbar slot and close the skills window. Martial Artist has Double Strike 10311. Spiritualist has Rapid Shot 110111 and Double Bleed 110011. | The windows and hotbar state change, and the script advances. |
+| 83, 85, 93, 95, 97, and 99 | Open the menu, character status, and inventory. Unequip and re-equip Scouter 60000000. Close character status and inventory. | The game accepts the slot change, and both windows are closed in group 99. |
+| 104, 105, 112, 114, and 117 | Wait for event 1100001 to spawn the monster. Select and attack monster 1411104 at `(-105.06, 49.36, -155.07)` with a basic attack. | The basic attack clears the group. The game advances through triggers 11001 and 11002. |
+| 119, 121, and 124 | Use the attack in the first hotbar slot on monster 4911110 at `(-95.86, 48.94, -157.37)`. | The skill takes effect. The game advances through triggers 11003 and 11004. |
+| 126, 129, and 153 | Defeat monster 7211113 at `(-83.46, 47.40, -157.59)`, pick up the visible item, and wait. | The server confirms the pickup, and triggers 11005 and 11006 advance. |
+| 156, 163, and 171 | Talk to Great Sea Turtle 7611104 at `(-77.78, -138.33)`, Trunks 7511101 at `(-101.64, -143.82)`, and Hope 2413107 at `(-111.25, -96.93)`. Advance the dialogue and select a valid option on each choice page. | Dialogues 11007, 11009, and 11012 finish. The game controls the cutscenes and transitions between them. |
+| 173 | Wait for script 11013 to initiate the exit. | The trigger completes, the tutorial ends, and the character appears in the main world. |
 
-Ao chegar a Water Storage, mundo 1 e área 200101011, o humano Martial Artist encontra YangYang 3171106 em `(4988.20, -48.78, 4007.64)`. O Spiritualist encontra Shiro 3221202 em `(4701.54, -52.46, 4478.79)`. O agente consulta o NPC, confirma a oferta, aceita a missão 1923 ou 1, usa o Scouter 60000000 no próprio NPC no contêiner 3 e volta ao diálogo de entrega no 100. As linhas 192301 e 101 dão 52 EXP e 2 Zeni na configuração de taxas da instalação consultada. A prova no jogo é a entrada da missão no histórico, o pagamento e o desbloqueio da missão seguinte, 1924 ou 2.
+In Water Storage, world 1 and area 200101011, a human Martial Artist meets YangYang 3171106 at `(4988.20, -48.78, 4007.64)`. A Spiritualist meets Shiro 3221202 at `(4701.54, -52.46, 4478.79)`. The agent talks to the NPC, confirms the offer, accepts quest 1923 or 1, uses Scouter 60000000 on that NPC in container 3, and returns to the turn-in dialogue in container 100. Reward rows 192301 and 101 grant 52 EXP and 2 Zeni at the rates configured in the installation examined. In-game proof consists of the quest appearing in the completed journal, the reward being paid, and the next quest, 1924 or 2, unlocking.
 
-## Dados necessários na ponte
+## Required Bridge Data
 
-- Ações de Kame House dependem de `tutorial.script_id`, `grupo_tl` e `condicoes_pendentes` observados. As permissões do cliente controlam movimento, seleção e ataques. Para a barra, o planejador usa `habilidades_aprendidas` e `atalho_1`. `item_de_treino` identifica um drop presente na lista de entidades da sessão atual, depois do combate.
-- As falas usam `dialog.kind`, `quest_id`, `container_id` e `epoch` da página aberta. O planejador retorna `narration_next` para fala e `narration_choose` para escolha. Na escolha, cruza índice com `next_container_id` ou `text_id` e verifica se o ramo chega ao fim. Confirme a mudança da página ou da condição antes da próxima ação.
-- A entrega exterior usa o contêiner real da missão. `event_container` é a referência do contador de um evento e tem significado diferente de `container_id`, que acompanha a etapa ativa.
+- Kame House actions rely on observed `tutorial.script_id`, `grupo_tl`, and `condicoes_pendentes` values. Client permissions govern movement, targeting, and attacks. The planner uses `habilidades_aprendidas` and `atalho_1` for the hotbar. `item_de_treino` identifies a drop in the current session's entity list after combat.
+- Dialogue uses `dialog.kind`, `quest_id`, `container_id`, and `epoch` from the open page. The planner returns `narration_next` to advance a dialogue page and `narration_choose` to select an option. For a choice, it matches the option index against `next_container_id` or `text_id` and verifies that the branch reaches an ending. Confirm the page or condition change before taking the next action.
+- Turn-in outside the tutorial uses the quest's actual container. `event_container` identifies the container associated with an event counter. `container_id` tracks the active quest step.
 
-Os arquivos, o catálogo e o planejamento foram verificados por leitura real e com 18 testes automatizados. Em simulação sobre os recursos locais, 20 condições produziram uma ação e 15 aguardaram o jogo. Também foram percorridas 37 páginas de narração e nove escolhas nos três diálogos finais. Os dois ramos de Water Storage chegaram à oferta seguinte após a confirmação simulada da entrega. A execução completa no cliente requer a ponte publicar o grupo e oferecer os controles normais das janelas, da barra e da narração. No diretório `agente-dbo`, rode `python -B -m unittest Missoes.test_missoes -v` para repetir os testes.
+Verification covered direct inspection of the files, catalog, and planner and 18 automated tests. In simulations using the local resources, 20 conditions produced an action and 15 waited for the game. The simulations also traversed 37 narration pages and nine choices across the three final dialogues. Both Water Storage branches reached the next quest offer after simulated turn-in confirmation. A complete run in the client requires a bridge that publishes the current group and exposes normal controls for windows, the hotbar, and narration.
 
-A revisão independente aprovou catálogo e planejador para integração após repetir os casos de opção contraditória do diálogo, drop ausente ou de outro mundo, lista de habilidades indisponível, contêiner de entrega divergente e saída em mapa diferente de Water Storage.
+Run the following command from the repository root to repeat the tests.
+
+```sh
+python -B -m unittest Missoes.test_missoes -v
+```
+
+Independent review approved the catalog and planner for integration after retesting conflicting dialogue choices, absent drops or drops from another world, an unavailable skill list, a mismatched turn-in container, and arrival on a map other than Water Storage.

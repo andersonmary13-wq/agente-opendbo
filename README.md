@@ -1,16 +1,16 @@
-# Agente OpenDBO
+# OpenDBO Agent
 
-**Em desenvolvimento.** Agente experimental de missões e treino para instalações de teste OpenDBO. O repositório reúne um executor nativo local, um painel em português, navegação, políticas de combate e comércio, fontes de integração e testes.
+**Development preview.** An experimental questing and training agent for OpenDBO test installations. The repository includes a local game runner, a dashboard with a live map, navigation tools, combat and trade policies, integration sources, and tests.
 
-## Estado atual
+## Current status
 
-- O executor nativo usa autenticação normal em servidores locais. Já demonstrou tutorial, missões iniciais, treino do nível 6 ao 10, retorno automático à fila de missões e uso de poções no servidor de teste.
-- A aba **Mapa original** acompanha a ficha, o trajeto e o progresso publicado pela sessão nativa. Os controles de execução do painel pertencem à ponte de cliente ou ao adaptador VIP experimental.
-- A busca de alvos por setor, a coleta no executor nativo e as melhorias automáticas de equipamento são frentes abertas. O adaptador VIP requer uma API compatível. A cobertura de missões e mapas depende dos dados e da versão do servidor.
+- The native runner uses standard authentication on local servers. On the test server, it completed the tutorial and early quests, trained from level 6 to 10, returned to the quest queue, and used recovery potions.
+- The **Original Map** tab (_Mapa original_ in the Portuguese interface) displays the character, route, and progress reported by the native session. The dashboard's execution controls currently use the client bridge or experimental VIP adapter.
+- Target selection across hunting sectors, native loot collection, and automatic equipment upgrades are open areas of development. The VIP adapter needs a compatible API. Quest and map coverage depends on the server version and its data.
 
-## Começar pelo código
+## Getting started
 
-Use Windows com Python 3.11 ou mais recente. Tk é necessário para o painel. Pillow é opcional para a visualização das texturas locais.
+Use Windows with Python 3.11 or newer. The dashboard uses Tk. Pillow is optional for displaying textures from a local installation.
 
 ```powershell
 py -3 -B -m unittest discover -q
@@ -18,19 +18,19 @@ py -3 -B rodar_missoes.py --help
 py -3 -B painel.py --help
 ```
 
-Para abrir o painel, execute **Abrir painel.cmd** ou use os parâmetros abaixo com os caminhos da sua instalação.
+Launch the dashboard with **Abrir painel.cmd**, or set the paths to your installation and run the following command.
 
 ```powershell
-$cliente = 'C:\OpenDBO\Cliente'
-$fonte = 'C:\OpenDBO\OpenDBO-Core'
-$servidor = Join-Path $fonte 'DboServer/ExecutionEnv'
-py -3 -B painel.py --cliente $cliente --servidor $servidor --fonte $fonte
+$client = 'C:\OpenDBO\Client'
+$source = 'C:\OpenDBO\OpenDBO-Core'
+$server = Join-Path $source 'DboServer/ExecutionEnv'
+py -3 -B painel.py --cliente $client --servidor $server --fonte $source
 ```
 
-O painel e o executor usam arquivos de uma instalação OpenDBO compatível que você fornece. Para montar o ambiente, usar uma ficha descartável e compilar o auxiliar de navegação, veja [Integração e execução](docs/INTEGRACAO.md).
+The dashboard and runner use files from a compatible OpenDBO installation that you provide. See the [integration guide](docs/INTEGRACAO.md) for setup instructions, the test character requirements, and the navigation helper build.
 
-## Contribuir
+## Contributing
 
-Abra uma issue com o cenário, a versão do OpenDBO e o resultado. Mudanças acompanhadas de um teste e de uma descrição da reprodução facilitam a revisão. Veja o [guia de contribuição](CONTRIBUTING.md).
+Open an issue with the scenario, your OpenDBO version, and the result. Pull requests are welcome. See the [contribution guide](CONTRIBUTING.md) for test and reporting instructions.
 
-O código é distribuído sob a [GNU AGPL v3](LICENSE), a mesma licença do [OpenDBO-Core](https://github.com/OpenDBO/OpenDBO-Core/blob/master/LICENSE). O projeto é independente do upstream. Os arquivos do jogo e o PathEngine são dependências obtidas separadamente.
+This code is distributed under the [GNU AGPL v3](LICENSE), the same license as [OpenDBO-Core](https://github.com/OpenDBO/OpenDBO-Core/blob/master/LICENSE). This project is independent of OpenDBO upstream. The game files and PathEngine are separate dependencies.
